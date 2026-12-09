@@ -86,6 +86,20 @@ class MainActivity : Activity() {
             col.addView(tarjeta, parametros(10))
         }
 
+        col.addView(texto("Equipo para el ${dia.titulo.substringBefore(" ·")}", 20f, negrita = true), parametros(28))
+        col.addView(
+            texto(Rutinas.equipo(dia).joinToString("\n") { "• $it" }, 15f).apply {
+                setLineSpacing(0f, 1.2f)
+                setPadding(dp(16), dp(14), dp(16), dp(14))
+                background = fondoRedondeado(Colores.tarjeta, dp(14).toFloat(), Colores.borde, dp(1))
+            },
+            parametros(10),
+        )
+        col.addView(
+            texto("Los pesos son sugerencias para empezar: si terminas la serie muy fácil, sube un poco; si pierdes la técnica, baja.", 13f, Colores.gris),
+            parametros(6),
+        )
+
         if (dia != Dia.C) {
             col.addView(texto("Series por ejercicio", 20f, negrita = true), parametros(28))
             val fila = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }

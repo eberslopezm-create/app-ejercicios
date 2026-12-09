@@ -29,6 +29,8 @@ class EntrenamientoActivity : Activity() {
     private val general by lazy { texto("", 14f, Colores.gris).apply { gravity = Gravity.CENTER } }
     private val avisoVoz by lazy { texto("", 14f, Colores.acento).apply { gravity = Gravity.CENTER } }
     private val btnPausa by lazy { control(android.R.drawable.ic_media_pause) { EntrenamientoService.enviar(this, EntrenamientoService.ACCION_PAUSA) } }
+    private val btnVer by lazy { boton("Ver cómo se hace", Colores.tarjeta, Colores.texto, 15f) { verComoSeHace() } }
+    private var nombreParaVer: String? = null
     private val btnTerminar by lazy { boton("Terminar entrenamiento", Colores.tarjeta, Colores.gris, 15f) { confirmarTerminar() } }
 
     private val oyente: (Estado?) -> Unit = { e -> mostrar(e) }
@@ -46,6 +48,7 @@ class EntrenamientoActivity : Activity() {
         col.addView(bloque.apply { gravity = Gravity.CENTER }, parametros())
         col.addView(titulo, parametros(8))
         col.addView(detalle, parametros(6))
+        col.addView(btnVer, parametros(12, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL })
         col.addView(reloj, parametros(16))
         col.addView(barra, parametros(4))
         col.addView(siguiente, parametros(18))
@@ -110,6 +113,7 @@ class EntrenamientoActivity : Activity() {
             siguiente.text = ""
             general.text = ""
             btnPausa.isEnabled = false
+            btnVer.visibility = android.view.View.GONE
             btnTerminar.text = "Volver al inicio"
             btnTerminar.setOnClickListener { finish() }
             return
@@ -118,6 +122,17 @@ class EntrenamientoActivity : Activity() {
         bloque.text = p.bloque.uppercase() + if (e.pausado) "  ·  EN PAUSA" else ""
         titulo.text = p.titulo
         detalle.text = p.detalle
+        detalle.gravity = if (p.detalle.contains('\n')) Gravity.START else Gravity.CENTER
+
+        // Botón de figura: del paso actual o, en descansos, del siguiente ejercicio.
+        val actualTiene = Rutinas.explicacion(p.titulo) != null
+        nombreParaVer = when {
+            actualTiene -> p.titulo
+            e.siguiente?.let { Rutinas.explicacion(it.titulo) } != null -> e.siguiente?.titulo
+            else -> null
+        }
+        btnVer.visibility = if (nombreParaVer != null) android.view.View.VISIBLE else android.view.View.GONE
+        btnVer.text = if (actualTiene) "Ver cómo se hace" else "Ver el siguiente: ${nombreParaVer ?: ""}"
         reloj.text = formatoTiempo(e.restanteSeg)
         reloj.setTextColor(if (e.pausado) Colores.gris else color)
         barra.progressTintList = ColorStateList.valueOf(color)
@@ -128,6 +143,28 @@ class EntrenamientoActivity : Activity() {
         } ?: "Después: fin"
         general.text = "Paso ${e.indice + 1} de ${e.pasos.size} · quedan ${formatoTiempo(e.restanteTotalSeg)} min"
         btnPausa.setImageResource(if (e.pausado) android.R.drawable.ic_media_play else android.R.drawable.ic_media_pause)
+    }
+
+    private fun verComoSeHace() {
+        val nombre = nombreParaVer ?: return
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(12), dp(20), dp(8))
+            setBackgroundColor(Colores.fondo)
+        }
+        Figuras.de(nombre)?.let { f ->
+            col.addView(FiguraView(this, f), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(220)))
+        }
+        col.addView(texto(Rutinas.explicacion(nombre) ?: "", 16f).apply { setLineSpacing(0f, 1.15f) }, parametros(12))
+        col.addView(
+            texto("La rutina sigue avanzando. Si necesitas más tiempo, ponla en pausa.", 13f, Colores.gris),
+            parametros(12),
+        )
+        AlertDialog.Builder(this)
+            .setTitle(nombre)
+            .setView(android.widget.ScrollView(this).apply { addView(col) })
+            .setPositiveButton("Cerrar", null)
+            .show()
     }
 
     private fun confirmarTerminar() {

@@ -30,6 +30,8 @@ data class Ejercicio(
     val lados: Pair<String, String> = "lado derecho" to "lado izquierdo",
     val cambioLado: String = "Cambia de lado.",
     val consejoPeso: String = "",
+    /** Peso sugerido para empezar, en libras (vacío si no usa mancuernas). */
+    val pesoLb: String = "",
 )
 
 /** Movimiento de movilidad o estiramiento: sin series ni descanso. */
@@ -124,26 +126,31 @@ object Rutinas {
             "Sentadilla a la banca con mancuerna",
             "Sostén una mancuerna vertical pegada al pecho. Párate frente a la banca con los pies al ancho de los hombros. Baja llevando la cadera hacia atrás hasta tocar la banca con los glúteos, sin dejarte caer, y sube empujando el piso. Pecho arriba y rodillas en la dirección de los pies.",
             consejoPeso = "Usa un peso con el que podrías hacer dos o tres repeticiones más.",
+            pesoLb = "una mancuerna de 20 a 30 libras",
         ),
         Ejercicio(
             "Press de pecho con mancuernas",
             "Acostado en la banca, con los pies firmes en el piso. Mancuernas a los lados del pecho y codos a unos cuarenta y cinco grados del cuerpo. Empuja hacia arriba hasta casi estirar los brazos y baja controlando, en dos segundos.",
             consejoPeso = "Escoge un peso con el que podrías hacer dos o tres repeticiones más.",
+            pesoLb = "dos mancuernas de 15 a 25 libras",
         ),
         Ejercicio(
             "Remo con mancuerna a una mano",
             "Apoya la rodilla y la mano izquierdas en la banca, con la espalda recta como una mesa. Con la mano derecha jala la mancuerna hacia la cadera, como sacando una sierra, y baja despacio. No gires el tronco.",
             porLado = true, lados = "brazo derecho" to "brazo izquierdo",
             cambioLado = "Cambia: apoya la rodilla y la mano derechas y trabaja con el brazo izquierdo.",
+            pesoLb = "una mancuerna de 20 a 30 libras",
         ),
         Ejercicio(
             "Peso muerto rumano con mancuernas",
             "De pie, una mancuerna en cada mano frente a los muslos y las rodillas un poco dobladas. Lleva la cadera hacia atrás, como cerrando una puerta con los glúteos. Las mancuernas bajan pegadas a las piernas hasta media espinilla, con la espalda recta. Sube apretando los glúteos. Es el movimiento para levantar a tu bebé del suelo.",
             consejoPeso = "Empieza con poco peso; aquí importa más la técnica que la carga.",
+            pesoLb = "dos mancuernas de 15 a 20 libras",
         ),
         Ejercicio(
             "Paseo del granjero",
             "Toma una mancuerna pesada en cada mano, hombros abajo y atrás, abdomen firme. Camina con pasos cortos y controlados todo el tiempo, sin encorvarte.",
+            pesoLb = "dos mancuernas de 25 a 35 libras",
         ),
     )
 
@@ -153,25 +160,30 @@ object Rutinas {
             "Da un paso largo hacia adelante con una mancuerna en cada mano. Baja la rodilla de atrás en línea recta hacia el piso y sube. El peso va en la pierna de adelante, con la rodilla alineada con el pie. Si pierdes el equilibrio, apóyate en la banca con una mano.",
             porLado = true, lados = "pierna derecha adelante" to "pierna izquierda adelante",
             cambioLado = "Cambia: ahora la pierna izquierda va adelante.",
+            pesoLb = "dos mancuernas de 10 a 15 libras",
         ),
         Ejercicio(
             "Press de hombros sentado",
             "Sentado en la banca, con la espalda recta y el abdomen firme. Mancuernas a la altura de los hombros. Empuja hacia arriba sin arquear la espalda baja y baja controlando.",
             consejoPeso = "Usa un peso con el que podrías hacer dos o tres repeticiones más.",
+            pesoLb = "dos mancuernas de 10 a 15 libras",
         ),
         Ejercicio(
             "Remo boca abajo en la banca",
             "Acuéstate boca abajo sobre la banca con una mancuerna colgando en cada mano. Jala las mancuernas hacia las costillas juntando los omóplatos, pausa un segundo y baja despacio. La banca protege tu espalda baja.",
+            pesoLb = "dos mancuernas de 10 a 20 libras",
         ),
         Ejercicio(
             "Puente de cadera con espalda en la banca",
             "Siéntate en el piso con la parte alta de la espalda apoyada en el borde de la banca y una mancuerna sobre la cadera. Con los pies firmes, sube la cadera hasta formar una mesa, aprieta los glúteos un segundo y baja. Mentón hacia el pecho.",
+            pesoLb = "una mancuerna de 25 a 35 libras",
         ),
         Ejercicio(
             "Paseo de maleta",
             "Una sola mancuerna en la mano, como una maleta. Camina erguido sin inclinarte hacia el peso. Es como cargar a tu bebé de un lado: el abdomen trabaja para que la espalda no se ladee.",
             porLado = true, lados = "mano derecha" to "mano izquierda",
             cambioLado = "Cambia la mancuerna a la mano izquierda.",
+            pesoLb = "una mancuerna de 25 a 35 libras",
         ),
     )
 
@@ -213,8 +225,11 @@ object Rutinas {
                 val fuerza = if (dia == Dia.A) fuerzaA else fuerzaB
                 val nucleo = if (dia == Dia.A) listOf(birdDog, planchaLateral) else listOf(curlUp, deadBug)
                 p += inicio(
+                    dia,
                     "Día ${dia.letra}, fuerza. Son ${fuerza.size} ejercicios de $series series. " +
-                        "Empezamos con cinco minutos de caminadora."
+                        "Para hoy necesitas caminadora, banca plana, elíptica, espacio en el piso y mancuernas de " +
+                        "${if (dia == Dia.A) "15 a 35" else "10 a 35"} libras. En la pantalla tienes el peso sugerido " +
+                        "para cada ejercicio; empieza con el más bajo. Comenzamos con cinco minutos de caminadora."
                 )
                 p += caminadora("Calentamiento", 300, ritmo = "a paso ligero, a un ritmo que te permita hablar")
                 p += movimientos("Movilidad", movilidad, "Ahora movilidad. Ve a la zona de la banca.")
@@ -227,7 +242,12 @@ object Rutinas {
                 p += movimientos("Estiramiento", estiramientos, "Terminamos con estiramientos. Respira lento.")
             }
             Dia.C -> {
-                p += inicio("Día C, cardio y movilidad. Empezamos con cinco minutos de caminadora.")
+                p += inicio(
+                    dia,
+                    "Día C, cardio y movilidad. Para hoy necesitas caminadora, elíptica, espacio en el piso, " +
+                        "una pared y la banca para un estiramiento. No necesitas mancuernas. " +
+                        "Empezamos con cinco minutos de caminadora."
+                )
                 p += caminadora("Calentamiento", 300, ritmo = "a paso ligero, sin inclinación")
                 p += Paso(
                     "Cardio", "Caminadora inclinada", "15 minutos", 900, TipoPaso.CARDIO,
@@ -252,10 +272,36 @@ object Rutinas {
         return p
     }
 
-    private fun inicio(texto: String) = Paso(
-        "Inicio", "Prepárate", "Pon tu música y sube a la caminadora",
-        segundosParaHablar(texto, 6), TipoPaso.INFO, texto, pitidos = true,
+    private fun inicio(dia: Dia, texto: String) = Paso(
+        "Inicio", "Equipo para hoy", equipo(dia).joinToString("\n") { "• $it" },
+        maxOf(30, segundosParaHablar(texto, 6)), TipoPaso.INFO, texto, pitidos = true,
     )
+
+    /** Equipo y pesos sugeridos del día, para la pantalla de inicio y el primer paso. */
+    fun equipo(dia: Dia): List<String> = when (dia) {
+        Dia.A, Dia.B -> {
+            val fuerza = if (dia == Dia.A) fuerzaA else fuerzaB
+            listOf("Caminadora y elíptica", "Banca plana", "Espacio en el piso (o colchoneta) y una pared") +
+                fuerza.filter { it.pesoLb.isNotBlank() }.map { "${it.nombre}: ${it.pesoLb}" }
+        }
+        Dia.C -> listOf(
+            "Caminadora y elíptica", "Espacio en el piso (o colchoneta) y una pared",
+            "Banca plana (para estirar)", "Sin mancuernas",
+        )
+    }
+
+    private val explicaciones: Map<String, String> by lazy {
+        (fuerzaA + fuerzaB + listOf(birdDog, planchaLateral, curlUp, deadBug)).associate {
+            it.nombre to (it.explicacion + if (it.pesoLb.isNotBlank()) "\n\nPeso sugerido: ${it.pesoLb}." else "")
+        } + (movilidad + estiramientos).associate { it.nombre to it.explicacion } + mapOf(
+            "Caminadora" to "Camina a paso ligero, a un ritmo que te permita hablar.",
+            "Caminadora inclinada" to "Inclinación entre 4 y 6 %. Camina a un ritmo en el que puedas hablar, pero con algo de esfuerzo. No te sostengas del pasamanos.",
+            "Elíptica" to "Ritmo moderado: puedes hablar, pero con algo de esfuerzo. Espalda erguida.",
+        )
+    }
+
+    /** Explicación escrita de un ejercicio o movimiento, para el botón "Ver cómo se hace". */
+    fun explicacion(nombre: String): String? = explicaciones[nombre]
 
     private fun caminadora(bloque: String, seg: Int, ritmo: String) = Paso(
         bloque, "Caminadora", "${seg / 60} minutos", seg, TipoPaso.CARDIO,
@@ -294,10 +340,13 @@ object Rutinas {
     private fun ejercicio(bloque: String, e: Ejercicio, n: Int, total: Int, series: Int): List<Paso> {
         val r = mutableListOf<Paso>()
         val ladoTxt = if (e.porLado) " por lado" else ""
-        val explicacion = "Ejercicio $n de $total: ${e.nombre}. ${e.explicacion} " +
-            "Son $series series de ${e.trabajo} segundos$ladoTxt. ${e.consejoPeso}".trim()
+        val explicacion = ("Ejercicio $n de $total: ${e.nombre}. ${e.explicacion} " +
+            "Son $series series de ${e.trabajo} segundos$ladoTxt. " +
+            (if (e.pesoLb.isNotBlank()) "Peso sugerido: ${e.pesoLb}. " else "") + e.consejoPeso).trim()
         r += Paso(
-            bloque, e.nombre, "Prepárate · ejercicio $n de $total",
+            bloque, e.nombre,
+            "Prepárate · ejercicio $n de $total" +
+                if (e.pesoLb.isNotBlank()) "\n${e.pesoLb.replaceFirstChar { it.uppercase() }}" else "",
             segundosParaHablar(explicacion), TipoPaso.INFO, explicacion,
         )
         val mitad = if (e.trabajo >= 40) listOf(Aviso(e.trabajo / 2, "Mitad.")) else emptyList()

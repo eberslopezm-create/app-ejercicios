@@ -17,3 +17,8 @@ Equipo: banca plana, mancuernas, caminadora y elíptica.
 - Voz, temporizador y controles de pantalla bloqueada: `EntrenamientoService.kt`
 
 Cada cambio en `main` compila el APK en GitHub Actions y lo publica en *Releases*.
+
+## Figuras de los ejercicios
+Las figuras animadas del botón "Ver cómo se hace" se definen en `herramientas/figuras.py`
+(posiciones de cada ejercicio). Para regenerarlas:
+`python3 herramientas/figuras.py kotlin app/src/main/java/gt/fuerzavital/app/Figuras.kt`
